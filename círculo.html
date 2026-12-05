@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio CSS - Modelo de Caja</title>
+<style>
+  *{box-sizing:border-box; font-family:system-ui, sans-serif}
+  body{margin:0; background:#f1f5f9; color:#0f172a}
+  header{background:#0f172a; color:white; padding:18px 20px}
+  header h1{margin:0; font-size:22px}
+  header p{margin:4px 0 0; opacity:.8}
+  .layout{display:grid; grid-template-columns:300px 1fr 320px; gap:16px; padding:16px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .card{background:white; border-radius:16px; padding:16px; box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  .card h2{margin-top:0; font-size:18px}
+  label{display:block; margin:12px 0 4px; font-weight:600; font-size:14px}
+  input[type=range]{width:100%}
+  input[type=color]{width:100%; height:36px; border:none; cursor:pointer}
+  .valor{font-weight:700; color:#2563eb}
+  /* ZONA DE EXPERIMENTO */
+  .escenario{background:#e2e8f0; border-radius:12px; padding:30px; display:flex; justify-content:center; overflow:auto; min-height:380px}
+  #zona-margen{background:#cbd5e1; border:2px dashed #94a3b8; display:flex; justify-content:center; align-items:center}
+  #mi-caja{
+    background:#2563eb; color:white; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800; transition:all .15s;
+  }
+  #mi-caja.seleccionada{outline:4px solid #f59e0b; outline-offset:4px}
+  .botones{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  button{border:none; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer}
+  .btn-azul{background:#2563eb; color:white}
+  .btn-gris{background:#e2e8f0}
+  .btn-verde{background:#16a34a; color:white}
+  code{background:#0f172a; color:#a7f3d0; padding:2px 6px; border-radius:6px}
+  pre{background:#0f172a; color:#e2e8f0; padding:14px; border-radius:12px; overflow:auto; font-size:13px; line-height:1.6}
+  .resaltado{color:#fbbf24; font-weight:800}
+  .formula{background:#fef3c7; padding:12px; border-radius:10px; font-size:14px; line-height:1.5}
+  .leyenda{font-size:13px; line-height:1.6}
+  .caja-mini{width:120px; height:60px; background:#2563eb; color:white; display:flex; align-items:center; justify-content:center; border-radius:10px; cursor:pointer; font-weight:700}
+  .caja-mini.clase-tarjeta{background:#16a34a}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 Laboratorio CSS - El Modelo de Caja</h1>
+  <p>Aprendé HTML + CSS + JavaScript tocando. Mové los controles y mirá cómo cambia la caja y el cálculo.</p>
+</header>
+
+<div class="layout">
+  <!-- COLUMNA 1: CONTROLES -->
+  <div class="card">
+    <h2>🎛️ Controles - Vos sos el jefe</h2>
+    <label>Ancho del contenido: <span class="valor" id="v-ancho">200px</span></label>
+    <input type="range" id="ancho" min="80" max="350" value="200">
+    <label>Alto del contenido: <span class="valor" id="v-alto">120px</span></label>
+    <input type="range" id="alto" min="60" max="250" value="120">
+    <label>Padding (adentro): <span class="valor" id="v-padding">20px</span></label>
+    <input type="range" id="padding" min="0" max="60" value="20">
+    <label>Borde (el marco): <span class="valor" id="v-borde">6px</span></label>
+    <input type="range" id="borde" min="0" max="20" value="6">
+    <label>Margen (afuera): <span class="valor" id="v-margen">24px</span></label>
+    <input type="range" id="margen" min="0" max="60" value="24">
+    <label>Color Contenido</label><input type="color" id="c-contenido" value="#2563eb">
+    <label>Color Padding / Borde</label><input type="color" id="c-borde" value="#f97316">
+    <label>Color Margen</label><input type="color" id="c-margen" value="#cbd5e1">
+    <div class="botones">
+      <button class="btn-azul" onclick="cambiarBox()">Cambiar box-sizing: <span id="txt-box">content-box</span></button>
+      <button class="btn-gris" onclick="resetear()">Restablecer</button>
+    </div>
+    <p class="leyenda"><b>¿Qué es box-sizing?</b><br>• <b>content-box:</b> el ancho es SOLO el contenido. Padding y borde se SUMAN.<br>• <b>border-box:</b> el ancho YA incluye padding y borde. No se suma. Es el que usan los profesionales.</p>
+  </div>
+
+  <!-- COLUMNA 2: VISTA PREVIA -->
+  <div class="card">
+    <h2>👀 Vista previa - Tocá la caja</h2>
+    <p class="leyenda">La caja de abajo tiene <code>id="mi-caja"</code>. Tocá la caja para ver cómo el selector <code>#mi-caja</code> la encuentra.</p>
+    <div class="escenario">
+      <div id="zona-margen">
+        <div id="mi-caja" onclick="seleccionar()">CONTENIDO<br>200 x 120px</div>
+      </div>
+    </div>
+    <h3>🎯 Laboratorio de Selectores - Tocá para probar</h3>
+    <p class="leyenda">Abajo hay 3 cajas. Dos tienen <code>class="tarjeta"</code>, una tiene <code>id="especial"</code>. Tocá los botones y mirá a cuáles les cambia el color.</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap">
+      <div class="caja-mini clase-tarjeta">Tarjeta 1</div>
+      <div class="caja-mini clase-tarjeta">Tarjeta 2</div>
+      <div class="caja-mini" id="especial">Especial ID</div>
+    </div>
+    <div class="botones">
+      <button class="btn-verde" onclick="pintarClase()">Pintar .tarjeta (con punto)</button>
+      <button class="btn-azul" onclick="pintarID()">Pintar #especial (con #)</button>
+      <button class="btn-gris" onclick="limpiarSelectores()">Limpiar</button>
+    </div>
+    <p id="mensaje-selector" class="leyenda"><b>Resultado:</b> Todavía no tocaste ningún selector.</p>
+  </div>
+
+  <!-- COLUMNA 3: CÓDIGO Y CÁLCULO -->
+  <div class="card">
+    <h2>💻 Código que se genera solo</h2>
+    <pre id="codigo-css">#mi-caja {
+  width: 200px;
+  height: 120px;
+  padding: 20px;
+  border: 6px solid #f97316;
+  margin: 24px;
+  background: #2563eb;
+  box-sizing: content-box;
+}</pre>
+    <div class="formula" id="formula">
+      <b>📐 Cálculo del Ancho Total</b><br>
+      Ancho total = contenido + padding x 2 + borde x 2 + margen x 2<br>
+      = 200 + 40 + 12 + 48 = <b>300px</b>
+    </div>
+    <h3>📝 HTML de esta caja</h3>
+    <pre>&lt;div id="mi-caja"&gt;
+  CONTENIDO
+&lt;/div&gt;</pre>
+    <p class="leyenda"><b>Recordá:</b> HTML = estructura, CSS = estilo, JavaScript = comportamiento. Los 3 juntos hacen una página estética.</p>
+  </div>
+</div>
+
+<script>
+  // GUARDAR: Agarramos los elementos por su ID, como en el laboratorio
+  const caja = document.getElementById('mi-caja');
+  const zona = document.getElementById('zona-margen');
+  const codigo = document.getElementById('codigo-css');
+  const formula = document.getElementById('formula');
+  let modoBox = 'content-box';
+
+  function actualizar(){
+    // PREGUNTAR: Leer lo que el usuario movió
+    const ancho = document.getElementById('ancho').value;
+    const alto = document.getElementById('alto').value;
+    const padding = document.getElementById('padding').value;
+    const borde = document.getElementById('borde').value;
+    const margen = document.getElementById('margen').value;
+    const colCont = document.getElementById('c-contenido').value;
+    const colBorde = document.getElementById('c-borde').value;
+    const colMargen = document.getElementById('c-margen').value;
+
+    // REPETIR: Actualizar etiquetas
+    document.getElementById('v-ancho').textContent = ancho + 'px';
+    document.getElementById('v-alto').textContent = alto + 'px';
+    document.getElementById('v-padding').textContent = padding + 'px';
+    document.getElementById('v-borde').textContent = borde + 'px';
+    document.getElementById('v-margen').textContent = margen + 'px';
+
+    // Aplicar a la caja real
+    caja.style.width = ancho + 'px';
+    caja.style.height = alto + 'px';
+    caja.style.padding = padding + 'px';
+    caja.style.border = borde + 'px solid ' + colBorde;
+    caja.style.margin = margen + 'px';
+    caja.style.background = colCont;
+    caja.style.boxSizing = modoBox;
+    zona.style.background = colMargen;
+    caja.innerHTML = 'CONTENIDO<br>' + ancho + ' x ' + alto + 'px';
+
+    // Generar el código CSS en vivo
+    codigo.textContent = '#mi-caja {\n  width: ' + ancho + 'px;\n  height: ' + alto + 'px;\n  padding: ' + padding + 'px;\n  border: ' + borde + 'px solid ' + colBorde + ';\n  margin: ' + margen + 'px;\n  background: ' + colCont + ';\n  box-sizing: ' + modoBox + ';\n}';
+
+    // LÓGICA DEL CÁLCULO: La parte que te hace ingeniero
+    let totalAncho, totalAlto, explicacion;
+    if(modoBox === 'content-box'){
+      totalAncho = Number(ancho) + Number(padding)*2 + Number(borde)*2 + Number(margen)*2;
+      totalAlto = Number(alto) + Number(padding)*2 + Number(borde)*2 + Number(margen)*2;
+      explicacion = 'Modo content-box: SE SUMA TODO.<br>Ancho total = ' + ancho + ' + ' + (padding*2) + ' + ' + (borde*2) + ' + ' + (margen*2) + ' = <b>' + totalAncho + 'px</b><br>Alto total = ' + alto + ' + ' + (padding*2) + ' + ' + (borde*2) + ' + ' + (margen*2) + ' = <b>' + totalAlto + 'px</b>';
+    } else {
+      totalAncho = Number(ancho) + Number(margen)*2;
+      totalAlto = Number(alto) + Number(margen)*2;
+      explicacion = 'Modo border-box: el ancho YA incluye padding y borde.<br>Ancho total = ' + ancho + ' + margen x 2 = <b>' + totalAncho + 'px</b><br>Alto total = ' + alto + ' + margen x 2 = <b>' + totalAlto + 'px</b><br>Por eso la caja no se agranda. ¡Este es el secreto!';
+    }
+    formula.innerHTML = '<b>📐 Cálculo del Ancho Total - ' + modoBox + '</b><br>' + explicacion;
+  }
+
+  function cambiarBox(){
+    if(modoBox === 'content-box'){ modoBox = 'border-box'; } else { modoBox = 'content-box'; }
+    document.getElementById('txt-box').textContent = modoBox;
+    actualizar();
+  }
+  function seleccionar(){
+    caja.classList.toggle('seleccionada');
+    document.getElementById('mensaje-selector').innerHTML = '<b>Resultado:</b> JavaScript hizo <code>document.getElementById("mi-caja")</code> y encontró ESTA caja. El # significa ID, único.';
+  }
+  function pintarClase(){
+    // .tarjeta = TODOS los que tienen esa clase
+    const tarjetas = document.querySelectorAll('.clase-tarjeta');
+    tarjetas.forEach(t => t.style.background = '#db2777');
+    document.getElementById('mensaje-selector').innerHTML = '<b>Resultado:</b> <code>.tarjeta</code> pintó <b>' + tarjetas.length + ' cajas</b>. El punto . significa CLASE, afecta a muchos.';
+  }
+  function pintarID(){
+    const esp = document.getElementById('especial');
+    esp.style.background = '#7c3aed';
+    document.getElementById('mensaje-selector').innerHTML = '<b>Resultado:</b> <code>#especial</code> pintó <b>1 sola caja</b>. El # significa ID, único, como tu DNI.';
+  }
+  function limpiarSelectores(){
+    document.querySelectorAll('.caja-mini').forEach(t => {
+      if(t.id === 'especial'){ t.style.background = '#2563eb'; }
+      else { t.style.background = '#16a34a'; }
+    });
+    document.getElementById('mensaje-selector').innerHTML = '<b>Resultado:</b> Limpio. Probá de nuevo.';
+  }
+  function resetear(){
+    document.getElementById('ancho').value = 200;
+    document.getElementById('alto').value = 120;
+    document.getElementById('padding').value = 20;
+    document.getElementById('borde').value = 6;
+    document.getElementById('margen').value = 24;
+    document.getElementById('c-contenido').value = '#2563eb';
+    document.getElementById('c-borde').value = '#f97316';
+    document.getElementById('c-margen').value = '#cbd5e1';
+    modoBox = 'content-box';
+    document.getElementById('txt-box').textContent = modoBox;
+    actualizar();
+  }
+
+  // Escuchar todos los controles: cuando el usuario mueve algo, actualizar
+  document.querySelectorAll('input').forEach(inp => inp.addEventListener('input', actualizar));
+  actualizar();
+</script>
+</body>
+</html>
